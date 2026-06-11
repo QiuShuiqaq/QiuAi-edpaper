@@ -1,0 +1,54 @@
+services:
+  app:
+    build:
+      context: .
+    container_name: qiuai-edpaper-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/qiuai_edpaper
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.deepseek.com}
+      OPENAI_MODEL: ${OPENAI_MODEL:-deepseek-chat}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      DOCUMENTS_STORAGE_DIR: storage
+      DOCUMENT_PARSER_PYTHON_BIN: ${DOCUMENT_PARSER_PYTHON_BIN:-python}
+      DOCUMENT_PARSER_ARTIFACTS_DIR: storage/docling-models
+    ports:
+      - "3000:3000"
+    volumes:
+      - app_storage:/app/storage
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/api/system/health').then((res) => process.exit(res.status >= 500 ? 1 : 0)).catch(() => process.exit(1))\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: qiuai-edpaper-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: qiuai_edpaper
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d qiuai_edpaper"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  postgres_data:
+  app_storage:

@@ -19,16 +19,24 @@
 
 # production
 /build
+/storage
 
 # misc
 .DS_Store
 *.pem
+__pycache__/
+*.pyc
 
 # debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
+.codex-logs/
+output/
+playwright-report/
+test-results/
 
 # env files (can opt-in for committing if needed)
 .env*

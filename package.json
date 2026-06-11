@@ -1,25 +1,44 @@
 {
-  "name": "qiuai-edpaper-temp",
+  "name": "qiuai-edpaper",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run lint && npm run typecheck && npm run build",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v",
+    "db:logs": "docker compose logs -f postgres",
+    "db:init": "node scripts/init-postgres.mjs",
+    "db:check": "node scripts/check-postgres.mjs",
+    "db:setup": "npm run db:up && npm run db:init && npm run db:check"
   },
   "dependencies": {
-    "next": "16.2.7",
+    "@ant-design/icons": "^6.1.0",
+    "@tiptap/pm": "^3.26.0",
+    "@tiptap/react": "^3.26.0",
+    "@tiptap/starter-kit": "^3.26.0",
+    "clsx": "^2.1.1",
+    "docx": "^9.7.1",
+    "next": "15.5.19",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.21.0",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.7",
+    "eslint-config-next": "15.5.19",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
